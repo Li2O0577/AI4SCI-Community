@@ -1,0 +1,13 @@
+**
+!LICENSE
+!research/
+!research/**
+research/**/__pycache__/
+research/**/*.pyc
+!deploy/
+deploy/*
+!deploy/Dockerfile
+!runner/
+runner/*
+!runner/__init__.py
+!runner/__main__.py

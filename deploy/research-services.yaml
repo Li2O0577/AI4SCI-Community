@@ -1,0 +1,56 @@
+# Layer on compose.yaml for an instance with an authorized research repository.
+services:
+  api:
+    environment:
+      AI4SCI_VALIDATORS: /srv/validators
+    volumes:
+      - type: bind
+        source: ${VALIDATOR_DIR:?set an absolute operator-owned validator directory}
+        target: /srv/validators
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${WEBHOOK_SECRET_FILE:?set the private webhook secret file}
+        target: /run/secrets/webhook
+        read_only: true
+        bind: {create_host_path: false}
+  worker:
+    environment:
+      AI4SCI_VALIDATORS: /srv/validators
+    volumes:
+      - type: bind
+        source: ${VALIDATOR_DIR}
+        target: /srv/validators
+        read_only: true
+        bind: {create_host_path: false}
+  github-sync:
+    image: ${AI4SCI_IMAGE:-ai4sci-local:pilot-v1}
+    platform: linux/amd64
+    profiles: [repository]
+    environment: {AI4SCI_ENABLE_RESEARCH_QUEUE: "${AI4SCI_ENABLE_RESEARCH_QUEUE:-0}"}
+    entrypoint: [python3, -m, research.github, --state, /var/lib/research/state]
+    command: [watch, --interval, "60"]
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+    init: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 32
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=8m,mode=1777"]
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+      - type: bind
+        source: ${GITHUB_KEY_FILE:?set the private installation signing key file}
+        target: /run/secrets/app.pem
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${WEBHOOK_SECRET_FILE}
+        target: /run/secrets/webhook
+        read_only: true
+        bind: {create_host_path: false}

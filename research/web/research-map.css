@@ -1,0 +1,29 @@
+.route-map { min-width:0; margin-block:14px 20px; color:#173d38; }
+.map-tools {display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.map-tools select,.map-tools input,.map-tools button {width:auto; max-width:100%; font:inherit; font-size:.87rem; line-height:1.35; padding:6px 9px; border:1px solid #96afa6; border-radius:4px; background:white; color:#164b42; }
+.map-tools select,.map-tools input {max-width:min(280px,100%);}
+.map-hint {font-size:.85rem;margin:8px 0;}
+.map-tools button {cursor:pointer;}
+.map-tools button:hover {background:#e6f0eb;}
+.map-tools output {font: .8rem ui-monospace,monospace; min-width:4ch; text-align:center;}
+.map-legend {display:flex; gap:8px 16px; flex-wrap:wrap; list-style:none; margin:8px 0; padding:0; font-size:.8rem;}
+.map-legend li {display:inline-flex; align-items:center; gap:5px;}
+.map-legend li::before {content:"";width:20px;border-top:2px solid #70847d;}
+.map-legend .relation-material::before {border-top:2px dashed #19775b;}
+.map-legend .relation-premise::before {border-top:3px dotted #795596;}
+.map-viewport {overflow:auto; height:clamp(235px,40vh,430px); width:100%; border:1px solid #adc1b6; border-radius:6px; background-color:#f7faf6; background-image:radial-gradient(#c7d4ca .9px,transparent 1px); background-size:18px 18px; cursor:grab; touch-action:pan-x pan-y;}
+.map-viewport:active {cursor:grabbing;}
+.map-viewport svg {display:block; margin:0; padding:0; max-width:none; user-select:none;}
+.map-node {cursor:pointer;}
+.map-node rect {fill:#fffefa;stroke:#8ea69b;stroke-width:1.2;}
+.map-node:hover rect,.map-node:focus rect,.map-node[aria-pressed=true] rect {fill:#e6f3e9; stroke:#11644f; stroke-width:2.5;}
+.map-title {font:600 14px system-ui,sans-serif;fill:#193d35;}
+.map-meta {font:11px system-ui,sans-serif;fill:#4a635d;}
+.map-edge {fill:none;stroke-width:1.8;}
+.edge-hierarchy {stroke:#70847d;} .arrow-hierarchy {fill:#70847d;}
+.edge-material {stroke:#19775b;stroke-dasharray:7 3;} .arrow-material {fill:#19775b;}
+.edge-premise {stroke:#795596;stroke-dasharray:2 3;} .arrow-premise {fill:#795596;}
+.map-detail {min-height:3rem;border-left:3px solid #749789;padding:8px 15px;margin-top:13px;background:#f1f5f1;overflow-wrap:anywhere;}
+.map-detail p,.map-detail h3,.map-detail h4,.map-detail ul {margin:4px 0;}
+.map-detail ul {padding-left:1.25rem;}
+.map-detail .map-tools {margin-top:8px;}

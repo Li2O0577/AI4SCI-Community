@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically refresh AI4SCI GitHub state
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+RandomizedDelaySec=10s
+Unit=ai4sci-github-sync.service
+
+[Install]
+WantedBy=timers.target

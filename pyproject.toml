@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai4sci-community"
+version = "0.1.0rc4"
+description = "Self-hosted infrastructure for expert-led research communities"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+ai4sci-community = "research.__main__:cli"
+ai4sci-agent = "runner.__main__:main"
+ai4sci-preflight = "research.preflight:main"
+
+[tool.setuptools]
+packages = ["research", "runner"]
+
+[tool.setuptools.package-data]
+research = ["web/*.html", "web/*.js", "web/*.css", "installed_validators/*.py"]

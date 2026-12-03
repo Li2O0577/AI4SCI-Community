@@ -1,0 +1,17 @@
+# Store and workflow module contract
+
+[Current v1 HTTP reference](INTEGRATIONS.en.md#agent-and-http-api) · Workflow and evidence · [Recovery](RECOVERY.md)
+
+## Storage and identity
+
+The single-node Linux service uses SQLite with foreign keys enabled. A write transaction uses `BEGIN IMMEDIATE` to serialize state changes. Project and community validator monitoring can use a consistent read snapshot of state and authority. On an older installation, a missing schema or index may require initialization in a write transaction. Native installations run as a dedicated service account with access to the private state and authority files. Compose runs the API as UID 10001; operating-system privileges for provisioning are handled separately.
+
+* Each project action receives `ctx` with project, authenticated actor, responsible owner, role, delegated-agent flag, generation and current time. Project roles are `admin`, `lead`, `member`, `reviewer`, `integrator`, `observer` and `verifier`. A community operator uses the separate community route. Project administration does not confer scientific sign-off.
+* A module exposes its schema, allowed actions and roles, read actions, and `handle(ctx, action, body)`. The dispatcher resolves scope before processing or reconciling an idempotent write. For domain records use `ctx.put(kind, data)`, `ctx.get(kind, id)` and `ctx.rows(kind)`; persist the information required to trace a decision to its immutable subject. Structured failures use `research.store.Error(code, message, status)`.
+* Use project-scoped module exports for portable evidence. Credential material stays in the independent authority store. Add a new validator through a pinned contract or authorized service. See the [rule development guide](INTEGRATIONS.en.md#develop-a-rule) and [published formats and limits](MATERIAL_STORAGE.md).
+
+## Historical M1 teaching workflow
+
+The following abbreviated contract records the original UTF-8 counterexample example. Current general contracts, filesystem-backed material and validation-service APIs are described in the linked references.
+
+Workflow API: publish {task,title,statement,acceptance,kind:'counterexample'|'synthesis',parent:null|revision_id,required_claims:[],...}; returns {revision:<id>}. bundle {revision} returns revision record incl data; claim {revision,slot?:int} returns {attempt,revision,epoch,generation,input_digest,...}; submit accepts same claim ticket plus {files:{'witness.json':'{"n":0}','argument.md':'...'},statement,scope,ai_disclosure}; returns {claim:<claim record id>,manifest,contribution,revision}. Fixed checker counterexample for 'for every integer n, n*(n+1)+1 is even'; task statement for counterexample must exactly match canonical constant research.verification.TARGET; submitted claim prose is human reviewed. check {claim} returns {report,outcome}; review {claim,report,verdict:'support'|'revise'|'oppose',scope,rationale,relationship} -> {review}; decide {claim,review,decision:'adopted'|'deferred'|'rejected',rationale} -> {decision:<id>}. claim record .data includes revision,manifest,attempt,statement,scope; manifest.data.files mapping logical path -> {sha256,size,text} (UTF8 only); revision.data includes task,kind,statement,acceptance,required_claims,checker_digest (+ extra). All subject references validated within project, fixed at creation. Role lead publishes, member claims/submits, reviewer checks/reviews, integrator decides. History and export read for any project member. No external write without authorization.

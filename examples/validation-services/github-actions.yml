@@ -1,0 +1,22 @@
+# Install this workflow only in a restricted validation repository.
+name: Scheduled research verification
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
+permissions: {}
+jobs:
+  verify:
+    runs-on: [self-hosted, research-verifier]
+    environment: research-validation
+    timeout-minutes: 15
+    steps:
+      - name: Poll and verify one request
+        working-directory: /opt/ai4sci-controller
+        env:
+          CI_PROVIDER: github-actions
+          COMMUNITY_URL: ${{ vars.COMMUNITY_URL }}
+          VALIDATION_PROJECT: ${{ vars.VALIDATION_PROJECT }}
+          TRUSTED_RULE: /opt/ai4sci-rules/sample_rule.py
+          SERVICE_TOKEN_FILE: /run/credentials/research-actions
+        run: examples/validation-services/run.sh

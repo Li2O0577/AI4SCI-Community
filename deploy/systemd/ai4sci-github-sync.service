@@ -1,0 +1,18 @@
+[Unit]
+Description=Refresh AI4SCI GitHub observations and reconcile pending Checks
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ai4sci
+Group=ai4sci
+Environment=AI4SCI_STATE=/srv/ai4sci/state
+EnvironmentFile=-/etc/default/ai4sci-api
+ExecStart=/opt/ai4sci/venv/bin/python -I -m research.github --state ${AI4SCI_STATE} sync
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/ai4sci /srv/ai4sci-secure
+UMask=0077

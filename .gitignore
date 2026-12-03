@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.state/
+*.db*
+.venv/
+deploy/tls/
+deploy/.env
+*.token
+*.key
+*.p12
+*.pfx
+.env
+authority.path
+github.json
+*.witness

@@ -1,0 +1,13 @@
+{
+  "schema": "research.contract/v1",
+  "storage": "filesystem",
+  "max_bytes": 4194304,
+  "max_files": 64,
+  "outputs": [
+    {
+      "path": "archive.bin",
+      "format": "binary"
+    }
+  ],
+  "checks": []
+}

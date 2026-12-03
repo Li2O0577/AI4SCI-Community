@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title data-i18n="Research workbench">科研协作工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/publisher.css">
+  <link rel="stylesheet" href="/i18n.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/availability.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/contracts.js" defer></script>
+  <script src="/research-desk.js" defer></script>
+  <script src="/publisher.js" defer></script>
+  <script src="/executor-monitor.js" defer></script>
+  <script src="/pilot.js" defer></script>
+  <script src="/membership.js" defer></script>
+  <script src="/configuration.js" defer></script>
+</head>
+<body>
+  <header><div><strong data-i18n="Research workbench">科研协作工作台</strong><span id="current"></span></div><div data-language-picker></div><button id="leave" type="button" hidden data-i18n="Leave workbench">退出项目</button></header>
+  <main>
+    <section id="login">
+      <h1 data-i18n="Sign in to a project">进入项目</h1>
+      <p class="note"><a href="/topics" data-i18n="Browse public research topics">浏览公开科研专题</a> · <a href="/community-admin" data-i18n="Community administration">社区管理</a></p>
+      <form id="connect">
+        <label data-i18n="Project ID">项目标识<input name="project" autocomplete="off" pattern="[a-zA-Z0-9_.-]{1,128}" maxlength="128" required></label>
+        <label data-i18n="Access token">访问令牌<input name="token" type="password" autocomplete="off" required></label>
+        <button type="submit" data-i18n="Open workbench">打开工作台</button>
+      </form>
+      <details id="join-panel"><summary data-i18n="Apply to join or use an invitation">申请加入或使用邀请</summary>
+        <form id="join-form"><label data-i18n="Project to join">申请加入的项目<input name="project" required></label>
+          <label data-i18n="New member ID">新成员标识<input name="actor" required maxlength="80"></label>
+          <label data-i18n="Reason for joining">申请说明<textarea name="reason" maxlength="600"></textarea></label>
+          <label data-i18n="Invitation code">邀请码<input name="invite" type="password" autocomplete="off"></label>
+          <button type="submit" data-i18n="Submit application">登记加入请求</button></form>
+        <div id="join-result" aria-live="polite"></div></details>
+      <details><summary data-i18n="Check a membership application">查询成员申请</summary>
+        <form id="application-status"><label data-i18n="Project ID">申请查询的项目<input name="project" required></label>
+          <label data-i18n="Application receipt ID">申请回执编号<input name="application" required></label>
+          <label data-i18n="Personal token from your application">申请时的个人令牌<input type="password" name="secret" autocomplete="off" required></label>
+          <button data-i18n="Check application status">查询申请状态</button></form><p id="application-result" aria-live="polite"></p></details>
+      <details><summary data-i18n="Recover your account with an offline recovery code">使用离线恢复码找回账号</summary>
+        <form id="account-recover"><label data-i18n="Project ID">账号恢复的项目<input name="project" required></label>
+          <label data-i18n="Member ID to recover">需要恢复的成员标识<input name="actor" required></label>
+          <label data-i18n="One-time recovery code">一次性恢复码<input type="password" name="secret" autocomplete="off" required></label>
+          <button data-i18n="Generate a new token and recover account">生成新登录令牌并恢复</button></form><div id="recovery-result" aria-live="polite"></div></details>
+    </section>
+    <section id="workspace" hidden>
+      <nav id="nav" aria-label="项目工作区" data-i18n-aria-label="Project workspace"></nav>
+      <div id="work">
+        <h1 id="title"></h1>
+        <div id="options"></div>
+        <div id="content"></div>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
