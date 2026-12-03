@@ -1,0 +1,13 @@
+# Optional operator-managed service descriptors, independent of GitHub integration.
+x-registry: &registry
+  environment: {AI4SCI_VALIDATORS: /srv/validators}
+  volumes:
+    - type: bind
+      source: ${VALIDATOR_DIR:?set absolute operator-owned registry directory}
+      target: /srv/validators
+      read_only: true
+      bind: {create_host_path: false}
+services:
+  api: *registry
+  worker: *registry
+  shared-worker: *registry

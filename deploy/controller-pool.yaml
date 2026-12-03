@@ -1,0 +1,10 @@
+# Overlay on controller.yaml on the external validation host.
+services:
+  controller:
+    command: [--url, "${COMMUNITY_URL:?set community HTTPS URL}", --projects-file, /run/identity/projects.json,
+              "${CONTROLLER_RULE_FLAG:---rules-dir}", /opt/trusted-rules, --spool, /work/spool,
+              --exchange, /var/lib/validation-exchange, --concurrency, "${CONTROLLER_CONCURRENCY:-1}",
+              --interval, "${CONTROLLER_INTERVAL:-1}", --idle-max-interval, "${CONTROLLER_IDLE_MAX_INTERVAL:-4}", --loop]
+  rule-executor:
+    command: [--exchange, /var/lib/validation-exchange, "${CONTROLLER_RULE_FLAG:---rules-dir}", /opt/trusted-rules,
+              --concurrency, "${CONTROLLER_CONCURRENCY:-1}", --memory-mib, "${EXECUTOR_JOB_MEMORY_MIB:-64}", --loop]

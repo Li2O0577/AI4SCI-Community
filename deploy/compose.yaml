@@ -1,0 +1,128 @@
+name: ai4sci
+x-app: &app
+  image: ${AI4SCI_IMAGE:-ai4sci-local:pilot-v1}
+  platform: linux/amd64
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  user: "10001:10001"
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777"]
+  mem_limit: 512m
+  cpus: 1
+  pids_limit: 64
+  restart: unless-stopped
+  logging: &logs
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+services:
+  api:
+    <<: *app
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${TLS_PORT:-8443}:8443"
+    healthcheck:
+      test: ["CMD","python3","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8741/ready', timeout=3).read()"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+  tls:
+    image: ${TLS_IMAGE:-nginxinc/nginx-unprivileged@sha256:e2a8fca8aa356d66159aaf8a877a9c126773635adf210503eefaaeaffeed6ad7}
+    platform: linux/amd64
+    network_mode: service:api
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+    user: "101:101"
+    entrypoint: [nginx]
+    command: ["-g","daemon off;","-c","/etc/nginx/nginx.conf"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777"]
+    volumes:
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${TLS_DIR:-./tls}
+        target: /run/tls
+        read_only: true
+        bind: {create_host_path: false}
+    pids_limit: 24
+    mem_limit: 64m
+    cpus: 0.25
+    restart: unless-stopped
+    logging: *logs
+  worker:
+    <<: *app
+    profiles: [verification]
+    network_mode: none
+    entrypoint: [python3,-m,research.jobs]
+    command: ["--state","/var/lib/research/state","--project","${WORKER_PROJECT:-pilot}","--token-file","/var/lib/research-worker/worker.token","--loop"]
+    healthcheck:
+      test: ["CMD","python3","-m","research","--state","/var/lib/research/state","worker-status","${WORKER_PROJECT:-pilot}","checker-service","--require","worker"]
+      interval: 15s
+      timeout: 5s
+      retries: 2
+      start_period: 5s
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+      - worker-identity:/var/lib/research-worker:ro
+    depends_on:
+      api: {condition: service_healthy}
+  shared-worker:
+    <<: *app
+    profiles: [shared-verification]
+    network_mode: none
+    entrypoint: [python3, -m, research.service_worker]
+    command: ["--state", "/var/lib/research/state", "--service", "${SHARED_WORKER_ID:-local-node}", "--credentials", "/var/lib/research-worker", "--threads", "${SHARED_WORKER_THREADS:-4}", "--loop"]
+    healthcheck:
+      test: ["CMD", "python3", "-m", "research.service_worker", "--state", "/var/lib/research/state", "--service", "${SHARED_WORKER_ID:-local-node}", "--status"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+      - shared-identity:/var/lib/research-worker:ro
+    depends_on:
+      api: {condition: service_healthy}
+  provision-shared-worker:
+    <<: *app
+    profiles: [shared-provision]
+    network_mode: none
+    restart: "no"
+    command: ["--help"]
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+      - shared-identity:/var/lib/research-worker
+  provision-worker:
+    <<: *app
+    profiles: [provision]
+    network_mode: none
+    restart: "no"
+    command: ["worker-token","${WORKER_PROJECT:-pilot}","checker-service","--token-file","/var/lib/research-worker/worker.token","--ttl","${WORKER_TTL_SECONDS:-86400}"]
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+      - worker-identity:/var/lib/research-worker
+volumes:
+  research: {}
+  authority: {}
+  worker-identity: {}
+  shared-identity: {}

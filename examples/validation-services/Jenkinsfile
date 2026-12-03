@@ -1,0 +1,18 @@
+pipeline {
+  agent { label 'research-verifier' }
+  options { skipDefaultCheckout(true); timeout(time: 15, unit: 'MINUTES') }
+  triggers { cron('H/10 * * * *') }
+  stages {
+    stage('Poll and verify one request') {
+      steps {
+        withCredentials([file(credentialsId: 'research-verifier-token', variable: 'SERVICE_TOKEN_FILE')]) {
+          dir('/opt/ai4sci-controller') {
+            withEnv(['CI_PROVIDER=jenkins', 'TRUSTED_RULE=/opt/ai4sci-rules/sample_rule.py']) {
+              sh 'examples/validation-services/run.sh'
+            }
+          }
+        }
+      }
+    }
+  }
+}

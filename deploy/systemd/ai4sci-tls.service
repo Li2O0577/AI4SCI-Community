@@ -1,0 +1,19 @@
+[Unit]
+Description=AI4SCI Community HTTPS proxy
+After=network.target ai4sci-api.service
+
+[Service]
+User=www-data
+Group=www-data
+ExecStartPre=/usr/sbin/nginx -e stderr -t -c /etc/ai4sci/nginx.conf
+ExecStart=/usr/sbin/nginx -e stderr -c /etc/ai4sci/nginx.conf -g "daemon off;"
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

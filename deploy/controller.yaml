@@ -1,0 +1,52 @@
+# Deploy independently on the validator host using the same built release image.
+services:
+  controller:
+    image: ${AI4SCI_IMAGE:?set the matching release image}
+    entrypoint: [python3, -m, research.validation_controller]
+    command: [--url, "${COMMUNITY_URL:?set community HTTPS URL}", --project, "${WORKER_PROJECT:-pilot}",
+              --token-file, /run/identity/token, "${CONTROLLER_RULE_FLAG:---rule}", /opt/trusted-rules, --spool, /work/spool, --exchange, /var/lib/validation-exchange,
+              --concurrency, "${CONTROLLER_CONCURRENCY:-1}", --interval, "${CONTROLLER_INTERVAL:-1}",
+              --idle-max-interval, "${CONTROLLER_IDLE_MAX_INTERVAL:-4}", --loop]
+    user: "10001:10001"
+    environment:
+      SSL_CERT_FILE: /opt/community-ca.pem
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${CONTROLLER_MEMORY_LIMIT:-256m}
+    cpus: 1
+    pids_limit: ${CONTROLLER_PIDS_LIMIT:-32}
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+    volumes:
+      - validation-exchange:/var/lib/validation-exchange
+      - ${CONTROLLER_WORK:?set writable private controller directory}:/work
+      - ${CONTROLLER_IDENTITY:?set directory containing token}:/run/identity:ro
+      - ${CONTROLLER_RULE:?set trusted rule file or directory}:/opt/trusted-rules:ro
+      - ${COMMUNITY_CA:?set trusted CA bundle path}:/opt/community-ca.pem:ro
+
+  rule-executor:
+    image: ${AI4SCI_IMAGE:?set the matching release image}
+    entrypoint: [python3, -m, research.validation_executor]
+    command: [--exchange, /var/lib/validation-exchange, "${CONTROLLER_RULE_FLAG:---rule}", /opt/trusted-rules,
+              --concurrency, "${CONTROLLER_CONCURRENCY:-1}", --memory-mib, "${EXECUTOR_JOB_MEMORY_MIB:-64}", --loop]
+    network_mode: none
+    user: "10001:10001"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - "/tmp:size=32m,mode=1777"
+    mem_limit: ${EXECUTOR_MEMORY_LIMIT:-256m}
+    cpus: ${EXECUTOR_CPU_LIMIT:-1}
+    pids_limit: ${EXECUTOR_PIDS_LIMIT:-32}
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+    volumes:
+      - validation-exchange:/var/lib/validation-exchange
+      - ${CONTROLLER_RULE:?set trusted rule file or directory}:/opt/trusted-rules:ro
+
+volumes:
+  validation-exchange:

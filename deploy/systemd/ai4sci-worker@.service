@@ -1,0 +1,23 @@
+[Unit]
+Description=AI4SCI trusted local verifier for project %i
+After=local-fs.target
+
+[Service]
+User=ai4sci
+Group=ai4sci
+UMask=0077
+Environment=AI4SCI_STATE=/srv/ai4sci/state
+EnvironmentFile=-/etc/default/ai4sci-api
+ExecStart=/opt/ai4sci/venv/bin/python -I -m research.jobs --state ${AI4SCI_STATE} --project %i --token-file /srv/ai4sci-secure/worker/%i.token --loop
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/ai4sci /srv/ai4sci-secure
+ReadOnlyPaths=/srv/ai4sci-secure/worker
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,39 @@
+# Use with deploy/compose.yaml. Only the synchronization service mounts App signing keys.
+x-webhooks: &webhooks
+  type: bind
+  source: ${GITHUB_PROFILE_WEBHOOK_DIR:?set the private directory of webhook secrets}
+  target: /run/github-webhooks
+  read_only: true
+  bind: {create_host_path: false}
+
+services:
+  api:
+    volumes:
+      - *webhooks
+  github-sync:
+    image: ${AI4SCI_IMAGE:-ai4sci-local:pilot-v1}
+    platform: linux/amd64
+    profiles: [repository]
+    environment: {AI4SCI_ENABLE_RESEARCH_QUEUE: "${AI4SCI_ENABLE_RESEARCH_QUEUE:-0}"}
+    entrypoint: [python3, -m, research.github, --state, /var/lib/research/state]
+    command: [watch, --interval, "60"]
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
+    init: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 32
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=8m,mode=1777"]
+    volumes:
+      - research:/var/lib/research
+      - authority:/var/lib/research-authority
+      - *webhooks
+      - type: bind
+        source: ${GITHUB_PROFILE_KEY_DIR:?set the private directory of GitHub App signing keys}
+        target: /run/github-keys
+        read_only: true
+        bind: {create_host_path: false}

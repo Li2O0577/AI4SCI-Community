@@ -1,0 +1,21 @@
+[Unit]
+Description=AI4SCI Community HTTP API
+After=network.target
+
+[Service]
+User=ai4sci
+Group=ai4sci
+UMask=0077
+Environment=AI4SCI_STATE=/srv/ai4sci/state
+EnvironmentFile=-/etc/default/ai4sci-api
+ExecStart=/opt/ai4sci/venv/bin/ai4sci-community --state ${AI4SCI_STATE} serve --host 127.0.0.1 --port 8741
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/ai4sci /srv/ai4sci-secure
+
+[Install]
+WantedBy=multi-user.target
